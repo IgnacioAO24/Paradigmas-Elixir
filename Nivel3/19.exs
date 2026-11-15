@@ -10,46 +10,44 @@ defmodule Perfecto do
 
   def sumar(n, d, acc) do
     if rem(n, d) == 0 do
-      sumar(n, d, acc)
+      sumar(n, d + 1, acc + d)
     else
-      sumar()
+      sumar(n, d + 1, acc)
     end
-    # si rem(n, d) == 0 -> sumar(n, d + 1, acc + d)
-    # si no             -> sumar(n, d + 1, acc)
-    ...
   end
 
-  # Pieza 2: ¿es n un número perfecto?
   def perfecto?(n) do
     suma_divisores(n) == n
   end
 
-  # Pieza 3: el i-ésimo número perfecto
   def i_esimo(i) do
     buscar(1, i)
   end
 
-  # buscar(candidato, faltan)
   def buscar(candidato, 1) do
-    # si candidato es perfecto -> es la respuesta
-    # si no -> buscar(candidato + 1, 1)
-    ...
+    if perfecto?(candidato) do
+      candidato
+    else
+      buscar(candidato + 1, 1)
+    end
   end
 
   def buscar(candidato, faltan) do
-    # si candidato es perfecto -> buscar(candidato + 1, faltan - 1)
-    # si no -> buscar(candidato + 1, faltan)
-    ...
+    if perfecto?(candidato) do
+      buscar(candidato + 1, faltan - 1)
+    else
+      buscar(candidato + 1, faltan)
+    end
   end
 end
 
 # => 6
-IO.inspect(Perfecto.suma_divisores(6))
+IO.inspect(Perfecto.suma_divisores(35))
 # => 16
-IO.inspect(Perfecto.suma_divisores(12))
+IO.inspect(Perfecto.suma_divisores(35))
 # => true
 IO.inspect(Perfecto.perfecto?(28))
 # => 6
-IO.inspect(Perfecto.i_esimo(1))
+IO.inspect(Perfecto.i_esimo(35))
 # => 28
-IO.inspect(Perfecto.i_esimo(2))
+IO.inspect(Perfecto.i_esimo(35))
