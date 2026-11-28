@@ -8,3 +8,28 @@
 # Entrada: M = [1, 2, [3, 1, 4], 1, [5, [6, 6], 3, 3], [4, 7]]
 # Resultado: R = [[1], [3, 4], [6]] (En este caso no hay listas vacías porque todos los niveles tenían repetidos).
 # Entrada con nivel sin repetidos: M = [1, 2, [3, 4], [5, [6, 6]]] Resultado: R = [[], [], [6]]
+# 69. Por nivel de anidamiento, los números repetidos (sin duplicar)
+defmodule RepetidosPorNivel do
+  def repetidos_por_nivel(m), do: Enum.map(niveles(m), fn nivel -> repetidos(nivel) end)
+
+  # lista de niveles: los números del nivel 1, del nivel 2, ...
+  def niveles(l) do
+    atomos = Enum.reject(l, fn x -> is_list(x) end)
+    siguiente = Enum.concat(Enum.filter(l, fn x -> is_list(x) end))
+
+    cond do
+      siguiente == [] -> [atomos]
+      true -> [atomos | niveles(siguiente)]
+    end
+  end
+
+  def repetidos(lista) do
+    unicos(Enum.filter(lista, fn x -> Enum.count(lista, fn y -> y == x end) > 1 end))
+  end
+
+  def unicos([]), do: []
+  def unicos([hd | tl]), do: [hd | unicos(Enum.reject(tl, fn y -> y == hd end))]
+end
+
+IO.inspect(RepetidosPorNivel.repetidos_por_nivel([1, 2, [3, 1, 4], 1, [5, [6, 6], 3, 3], [4, 7]]))   # => [[1], [3, 4], [6]]
+IO.inspect(RepetidosPorNivel.repetidos_por_nivel([1, 2, [3, 4], [5, [6, 6]]]))                       # => [[], [], [6]]
