@@ -1,16 +1,16 @@
-# 48. Escriba una función que tome una lista y devuelva una lista de pares (número frecuencia), ordenados de mayor a
-# menor de acuerdo a esta última. La frecuencia correspondiente a cada número es la cantidad de veces que el número
-# aparece en la lista
-# 48. Lista de {numero, frecuencia} ordenada de mayor a menor frecuencia
-defmodule Frecuencias do
-  def frecuencias(lista) do
-    Enum.sort(contar(lista), fn {_a, f1}, {_b, f2} -> f1 >= f2 end)
-  end
+% 48. Pares Numero-Frecuencia, de mayor a menor frecuencia
+% ?- frecuencias([1, 2, 2, 3, 3, 3, 4], R).   % R = [3-3, 2-2, 1-1, 4-1]
+frecuencias(L, R) :-
+    contar_pares(L, P),
+    con_clave_negativa(P, K),
+    keysort(K, S),
+    valores(S, R).
 
-  def contar([]), do: []
+contar_pares([], []).
+contar_pares([H|T], [H-F|R]) :-
+    cuantas(T, H, C), F is C + 1,
+    eliminar_todas(T, H, T1),
+    contar_pares(T1, R).
 
-  def contar([hd | tl]) do
-    f = 1 + Enum.count(tl, fn y -> y == hd end)
-    [{hd, f} | contar(Enum.reject(tl, fn y -> y == hd end))]
-  end
-end
+con_clave_negativa([], []).
+con_clave_negativa([N-F|T], [K-(N-F)|R]) :- K is -F, con_clave_negativa(T, R).

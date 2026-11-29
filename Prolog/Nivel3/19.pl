@@ -1,53 +1,24 @@
-# 19. Escriba una función que calcule el i-ésimo número perfecto.
-defmodule Perfecto do
-  def suma_divisores(n) do
-    sumar(n, 1, 0)
-  end
+% 19. i-ésimo número perfecto
+% ?- i_esimo_perfecto(2, P).   % P = 28
+suma_divisores(N, S) :- sumar(N, 1, 0, S).
 
-  def sumar(n, n, acc) do
-    acc
-  end
+% sumar(N, D, Acc, S): D es el posible divisor, Acc la suma acumulada
+sumar(N, N, Acc, Acc).
+sumar(N, D, Acc, S) :-
+    D < N,
+    ( N mod D =:= 0 -> Acc1 is Acc + D ; Acc1 = Acc ),
+    D1 is D + 1,
+    sumar(N, D1, Acc1, S).
 
-  def sumar(n, d, acc) do
-    if rem(n, d) == 0 do
-      sumar(n, d + 1, acc + d)
-    else
-      sumar(n, d + 1, acc)
-    end
-  end
+perfecto(N) :- suma_divisores(N, S), S =:= N.
 
-  def perfecto?(n) do
-    suma_divisores(n) == n
-  end
+i_esimo_perfecto(I, P) :- buscar_perfecto(1, I, P).
 
-  def i_esimo(i) do
-    buscar(1, i)
-  end
+% buscar_perfecto(Candidato, Faltan, P)
+buscar_perfecto(C, F, P) :-
+    C1 is C + 1,
+    ( perfecto(C)
+    -> ( F =:= 1 -> P = C ; F1 is F - 1, buscar_perfecto(C1, F1, P) )
+    ;  buscar_perfecto(C1, F, P)
+    ).
 
-  def buscar(candidato, 1) do
-    if perfecto?(candidato) do
-      candidato
-    else
-      buscar(candidato + 1, 1)
-    end
-  end
-
-  def buscar(candidato, faltan) do
-    if perfecto?(candidato) do
-      buscar(candidato + 1, faltan - 1)
-    else
-      buscar(candidato + 1, faltan)
-    end
-  end
-end
-
-# => 6
-IO.inspect(Perfecto.suma_divisores(35))
-# => 16
-IO.inspect(Perfecto.suma_divisores(35))
-# => true
-IO.inspect(Perfecto.perfecto?(28))
-# => 6
-IO.inspect(Perfecto.i_esimo(35))
-# => 28
-IO.inspect(Perfecto.i_esimo(35))

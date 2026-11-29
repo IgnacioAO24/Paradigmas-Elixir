@@ -1,18 +1,4 @@
-# 17. Escriba una función que devuelva el máximo elemento de una lista.
-defmodule Maximo do
-  def max([x]) do
-    x
-  end
-
-  def max([hd | tl]) do
-    m = max(tl)
-
-    if hd > m do
-      hd
-    else
-      m
-    end
-  end
-end
-
-IO.inspect(Maximo.max([1, 2, 3, 4, 5]))
+% 17. Máximo de una lista
+% ?- maximo([5, 3, 8], M).   % M = 8
+maximo([X], X).
+maximo([H|T], M) :- maximo(T, M1), M is max(H, M1).

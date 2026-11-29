@@ -1,68 +1,56 @@
-# 45. Realice una función que tome como parámetro una lista y devuelva otra lista con los elementos de la primera
-# ordenados de menor a mayor, aplicando:
-# a. Ordenamiento elemental de selección.
-# b. Ordenamiento "burbujas" (intercalación).
-# c. QuickSort.
-# d. HeapSort.
-defmodule Ordenar do
-  # a. Selección: sacar el mínimo, ponerlo adelante, repetir con el resto
-  def seleccion([]), do: []
+% 45. Ordenamientos
+% a. Selección
+% ?- ordenar_seleccion([5, 2, 9, 1, 5, 6], R).   % R = [1, 2, 5, 5, 6, 9]
+ordenar_seleccion([], []).
+ordenar_seleccion([H|T], [M|R]) :-
+    minimo([H|T], M),
+    quitar_uno([H|T], M, L1),
+    ordenar_seleccion(L1, R).
 
-  def seleccion(lista) do
-    m = Util.minimo(lista)
-    [m | seleccion(Util.quitar_uno(lista, m))]
-  end
+% b. Burbuja
+% ?- ordenar_burbuja([5, 2, 9, 1, 5, 6], R).
+ordenar_burbuja(L, R) :-
+    pasada(L, L1),
+    ( L1 == L -> R = L ; ordenar_burbuja(L1, R) ).
 
-  # b. Burbuja: pasadas que intercambian vecinos desordenados hasta que no cambia nada
-  def burbuja(lista) do
-    nueva = pasada(lista)
+pasada([], []).
+pasada([X], [X]).
+pasada([X, Y|T], R) :-
+    ( X > Y
+    -> pasada([X|T], R1), R = [Y|R1]
+    ;  pasada([Y|T], R1), R = [X|R1]
+    ).
 
-    cond do
-      nueva == lista -> lista
-      true -> burbuja(nueva)
-    end
-  end
+% c. QuickSort
+% ?- quicksort([5, 2, 9, 1, 5, 6], R).
+quicksort([], []).
+quicksort([P|T], R) :-
+    particion(T, P, Menores, Mayores),
+    quicksort(Menores, RM),
+    quicksort(Mayores, RMa),
+    concatenar(RM, [P|RMa], R).
 
-  def pasada([x, y | resto]) do
-    cond do
-      x > y -> [y | pasada([x | resto])]
-      true -> [x | pasada([y | resto])]
-    end
-  end
+particion([], _, [], []).
+particion([H|T], P, M, Ma) :-
+    ( H < P
+    -> particion(T, P, M1, Ma), M = [H|M1]
+    ;  particion(T, P, M, Ma1), Ma = [H|Ma1]
+    ).
 
-  def pasada(lista), do: lista
+% d. HeapSort: heap (mínimo en la raíz) como árbol nil | h(Valor, Izq, Der)
+% ?- heapsort([5, 2, 9, 1, 5, 6], R).
+heapsort(L, R) :- construir_heap(L, H), extraer_heap(H, R).
 
-  # c. QuickSort: pivote = cabeza
-  def quicksort([]), do: []
+construir_heap([], nil).
+construir_heap([H|T], Heap) :- construir_heap(T, H0), mezclar(h(H, nil, nil), H0, Heap).
 
-  def quicksort([p | resto]) do
-    menores = Enum.filter(resto, fn x -> x < p end)
-    mayores = Enum.filter(resto, fn x -> x >= p end)
-    quicksort(menores) ++ [p | quicksort(mayores)]
-  end
+extraer_heap(nil, []).
+extraer_heap(h(V, I, D), [V|R]) :- mezclar(I, D, H), extraer_heap(H, R).
 
-  # d. HeapSort: heap (mínimo en la raíz) como árbol {valor, izq, der}
-  def heapsort(lista) do
-    heap = Enum.reduce(lista, nil, fn x, h -> mezclar({x, nil, nil}, h) end)
-    extraer(heap)
-  end
-
-  def extraer(nil), do: []
-  def extraer({v, i, d}), do: [v | extraer(mezclar(i, d))]
-
-  def mezclar(nil, h), do: h
-  def mezclar(h, nil), do: h
-
-  def mezclar({v1, i1, d1} = h1, {v2, _i2, _d2} = h2) do
-    cond do
-      v1 <= v2 -> {v1, mezclar(d1, h2), i1}
-      true -> mezclar(h2, h1)
-    end
-  end
-end
-
-IO.inspect(Ordenar.seleccion([5, 2, 9, 1, 5, 6]))   # => [1, 2, 5, 5, 6, 9]
-IO.inspect(Ordenar.burbuja([5, 2, 9, 1, 5, 6]))     # => [1, 2, 5, 5, 6, 9]
-IO.inspect(Ordenar.quicksort([5, 2, 9, 1, 5, 6]))   # => [1, 2, 5, 5, 6, 9]
-IO.inspect(Ordenar.heapsort([5, 2, 9, 1, 5, 6]))    # => [1, 2, 5, 5, 6, 9]
-IO.inspect(Ordenar.heapsort([]))
+mezclar(nil, H, H).
+mezclar(h(V, I, D), nil, h(V, I, D)).
+mezclar(h(V1, I1, D1), h(V2, I2, D2), R) :-
+    ( V1 =< V2
+    -> mezclar(D1, h(V2, I2, D2), M), R = h(V1, M, I1)
+    ;  mezclar(h(V2, I2, D2), h(V1, I1, D1), R)
+    ).

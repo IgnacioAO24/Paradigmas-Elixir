@@ -1,19 +1,19 @@
-# 67. Escriba una función que dada una lista de la forma ((código valor1 valor2...) (código valor1 valor2... ) ... (código
-# valor1 valor2...)), una todas las sublistas que poseen el mismo código en una sola sublista que aparezca como un
-# elemento de la lista resultante. Cada sublista tanto de la lista original como de la resultante, poseerá como primer
-# elemento el código, y luego al menos un valor.
-# Ej: ((2 35 3 2) (1 4 3) (2 5 5) (2 1) (1 6)) dará como resultado ((2 35 3 2 5 5 1) (1 4 3 6)).
-# 67. Unir las sublistas que tienen el mismo código (primer elemento)
-defmodule Unir do
-  def unir([]), do: []
+% 67. Unir las sublistas que tienen el mismo código (primer elemento)
+% ?- unir([[2, 35, 3, 2], [1, 4, 3], [2, 5, 5], [2, 1], [1, 6]], R).
+%    % R = [[2, 35, 3, 2, 5, 5, 1], [1, 4, 3, 6]]
+unir([], []).
+unir([[C|Vs]|Resto], [[C|Todos]|R]) :-
+    separar(C, Resto, Mismos, Otros),
+    juntar_valores(Mismos, Extra),
+    concatenar(Vs, Extra, Todos),
+    unir(Otros, R).
 
-  def unir([[codigo | valores] | resto]) do
-    mismos = Enum.filter(resto, fn [c | _] -> c == codigo end)
-    otros = Enum.reject(resto, fn [c | _] -> c == codigo end)
-    extra = Enum.concat(Enum.map(mismos, fn [_ | v] -> v end))
-    [[codigo | valores ++ extra] | unir(otros)]
-  end
-end
+separar(_, [], [], []).
+separar(C, [[C2|V]|T], M, O) :-
+    ( C2 == C
+    -> separar(C, T, M1, O), M = [V|M1]
+    ;  separar(C, T, M, O1), O = [[C2|V]|O1]
+    ).
 
-IO.inspect(Unir.unir([[2, 35, 3, 2], [1, 4, 3], [2, 5, 5], [2, 1], [1, 6]]))
-# => [[2, 35, 3, 2, 5, 5, 1], [1, 4, 3, 6]]
+juntar_valores([], []).
+juntar_valores([V|T], R) :- juntar_valores(T, R1), concatenar(V, R1, R).

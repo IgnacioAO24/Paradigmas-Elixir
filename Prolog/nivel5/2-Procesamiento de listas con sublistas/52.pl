@@ -1,12 +1,7 @@
-# 52. Escriba una función que determine la cantidad de listas que contiene una lista con sublistas (incluyendo la principal).
-# 52. Cantidad de listas (incluida la principal)
-defmodule CantListas do
-  def cantidad(x) when is_list(x), do: 1 + en_elementos(x)
-  def cantidad(_x), do: 0
+% 52. Cantidad de listas (incluida la principal)
+% ?- cantidad_listas([1, [2, 3], [[4]]], N).   % N = 4
+cantidad_listas(X, N) :-
+    ( is_list(X) -> listas_en(X, N1), N is N1 + 1 ; N = 0 ).
 
-  def en_elementos([]), do: 0
-  def en_elementos([hd | tl]), do: cantidad(hd) + en_elementos(tl)
-end
-
-IO.inspect(CantListas.cantidad([1, [2, 3], [[4]]]))   # => 4
-IO.inspect(CantListas.cantidad([]))                   # => 1
+listas_en([], 0).
+listas_en([H|T], N) :- cantidad_listas(H, N1), listas_en(T, N2), N is N1 + N2.

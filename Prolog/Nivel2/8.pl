@@ -1,13 +1,5 @@
-#8. Elimine el i-ésimo elemento de una lista.
-defmodule Elemento do
-  def eliminar([], _n) do
-    []
-  end
-  def eliminar([_head | tail], 0) do
-    tail
-  end
-  def eliminar([head | tail], n) when n > 0 do
-    [head | eliminar(tail, n - 1)]
-  end
-end
-IO.inspect Elemento.eliminar([1, 2, 3, 4, 5], 3)
+
+% 8. Eliminar el i-ésimo elemento (desde 1)
+% ?- eliminar_iesimo([10, 20, 30, 40], 2, R).   % R = [10, 30, 40]
+eliminar_iesimo([_|T], 1, T).
+eliminar_iesimo([H|T], I, [H|R]) :- I > 1, I1 is I - 1, eliminar_iesimo(T, I1, R).

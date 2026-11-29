@@ -1,16 +1,6 @@
-# 42. Defina una función llamada “Map” o “Collect” que devuelva la lista de los resultados de aplicar una función que se
-# pasa como parámetro a cada elemento de la lista de entrada
-# 42. Aplicar una función a cada elemento de la lista.
-defmodule Coleccion do
-  def collect([], _f) do
-    []
-  end
+% 42. Collect (Map): aplicar una función a cada elemento
+% ?- collect([1, 2, 3], al_cuadrado, R).   % R = [1, 4, 9]
+al_cuadrado(X, Y) :- Y is X * X.
 
-  def collect([hd | tl], f) do
-    [f.(hd) | collect(tl, f)]
-  end
-end
-
-IO.inspect(Coleccion.collect([1, 2, 3], fn x -> x * x end))     # => [1, 4, 9]
-IO.inspect(Coleccion.collect([1, 2, 3], fn x -> x + 10 end))    # => [11, 12, 13]
-IO.inspect(Coleccion.collect([], fn x -> x end))                # => []
+collect([], _, []).
+collect([H|T], F, [Y|R]) :- call(F, H, Y), collect(T, F, R).

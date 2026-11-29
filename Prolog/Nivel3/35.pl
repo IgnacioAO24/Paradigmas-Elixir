@@ -1,28 +1,19 @@
-# 35. Considere que cada conjunto se representa mediante una lista. Defina funciones para simular:
-# a. Unión de conjuntos.
-# b. Intersección de conjuntos.
-# c. Diferencia de conjuntos.
-# d. Diferencia simétrica de conjuntos
-# 35. Conjuntos representados como listas (sin elementos repetidos).
-defmodule Conjuntos do
-  def union(a, b) do
-    a ++ Enum.reject(b, fn x -> Enum.member?(a, x) end)
-  end
+% 35. Conjuntos (listas sin repetidos)
+% ?- union_c([1, 2, 3], [2, 3, 4], R).                 % R = [1, 2, 3, 4]
+% ?- interseccion([1, 2, 3], [2, 3, 4], R).            % R = [2, 3]
+% ?- diferencia([1, 2, 3], [2, 3, 4], R).              % R = [1]
+% ?- diferencia_simetrica([1, 2, 3], [2, 3, 4], R).    % R = [1, 4]
+union_c(A, B, R) :- diferencia(B, A, D), concatenar(A, D, R).
 
-  def interseccion(a, b) do
-    Enum.filter(a, fn x -> Enum.member?(b, x) end)
-  end
+interseccion([], _, []).
+interseccion([H|T], B, R) :-
+    ( existe(B, H) -> R = [H|R1] ; R = R1 ),
+    interseccion(T, B, R1).
 
-  def diferencia(a, b) do
-    Enum.reject(a, fn x -> Enum.member?(b, x) end)
-  end
+diferencia([], _, []).
+diferencia([H|T], B, R) :-
+    ( existe(B, H) -> R = R1 ; R = [H|R1] ),
+    diferencia(T, B, R1).
 
-  def diferencia_simetrica(a, b) do
-    diferencia(a, b) ++ diferencia(b, a)
-  end
-end
-
-IO.inspect(Conjuntos.union([1, 2, 3], [2, 3, 4]))                 # => [1, 2, 3, 4]
-IO.inspect(Conjuntos.interseccion([1, 2, 3], [2, 3, 4]))          # => [2, 3]
-IO.inspect(Conjuntos.diferencia([1, 2, 3], [2, 3, 4]))            # => [1]
-IO.inspect(Conjuntos.diferencia_simetrica([1, 2, 3], [2, 3, 4]))  # => [1, 4]
+diferencia_simetrica(A, B, R) :-
+    diferencia(A, B, D1), diferencia(B, A, D2), concatenar(D1, D2, R).

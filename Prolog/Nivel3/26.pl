@@ -1,25 +1,11 @@
-# 26. Realice una función que transforme un entero decimal a binario, expresado como lista de {0,1}.
-# 26. Transformar un entero decimal a binario (lista de 0 y 1).
-defmodule Conversion do
-  def binario(0) do
-    [0]
-  end
+% 26. Decimal a binario (lista de 0 y 1)
+% ?- decimal_a_binario(11, B).   % B = [1, 0, 1, 1]
+decimal_a_binario(0, [0]).
+decimal_a_binario(N, B) :- N > 0, a_binario(N, [], B).
 
-  def binario(n) do
-    convertir(n, [])
-  end
-
-  # convertir(n, acc): acc es la lista de bits armada hasta ahora
-  def convertir(0, acc) do
-    acc
-  end
-
-  def convertir(n, acc) do
-    convertir(div(n, 2), [rem(n, 2) | acc])
-  end
-end
-
-IO.inspect(Conversion.binario(11))   # => [1, 0, 1, 1]
-IO.inspect(Conversion.binario(8))    # => [1, 0, 0, 0]
-IO.inspect(Conversion.binario(1))    # => [1]
-IO.inspect(Conversion.binario(0))    # => [0]
+a_binario(0, Acc, Acc).
+a_binario(N, Acc, B) :-
+    N > 0,
+    Bit is N mod 2,
+    N1 is N // 2,
+    a_binario(N1, [Bit|Acc], B).

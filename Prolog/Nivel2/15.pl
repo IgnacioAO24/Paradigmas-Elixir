@@ -1,22 +1,6 @@
-# 15. Escriba una función llamada "reemplazo", que tome una lista y dos elementos como argumentos, y devuelva la lista
-# original con todas las instancias del primer elemento reemplazadas por el segundo.
-defmodule Reemplazo do
-  def reemplazo([], _n, _m) do
-    []
-  end
-
-  def reemplazo([n | tl], n, m) do
-    [m | reemplazo(tl, n, m)]
-  end
-
-  def reemplazo([hd | tl], n, m) do
-    [hd | reemplazo(tl, n, m)]
-  end
-end
-
-# => []
-IO.inspect(Reemplazo.reemplazo([], 2, 3))
-# => [1, 4]
-IO.inspect(Reemplazo.reemplazo([1, 4], 2, 3))
-# => [9, 9, 9]
-IO.inspect(Reemplazo.reemplazo([2, 2, 2], 2, 9))
+% 15. Reemplazar todas las instancias de un elemento por otro
+% ?- reemplazo([1, 2, 2, 3], 2, 9, R).   % R = [1, 9, 9, 3]
+reemplazo([], _, _, []).
+reemplazo([H|T], V, N, [Y|R]) :-
+    ( H == V -> Y = N ; Y = H ),
+    reemplazo(T, V, N, R).

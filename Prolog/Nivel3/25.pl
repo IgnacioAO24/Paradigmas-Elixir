@@ -1,35 +1,17 @@
-# 25. Realice una función que sume dos números binarios, expresados a través de dos listas de {0,1}.
-# 25. Sumar dos números binarios (listas de 0 y 1, bit más significativo primero).
-defmodule SumaBinaria do
-  def sumar(a, b) do
-    sumar_rev(Enum.reverse(a), Enum.reverse(b), 0, [])
-  end
 
-  # sumar_rev(a, b, carry, acc): a y b van del bit menos significativo al más
-  # significativo, carry es el "llevo", acc es el resultado armado hasta ahora
-  def sumar_rev([], [], carry, acc) do
-    cond do
-      carry == 0 -> acc
-      true -> [carry | acc]
-    end
-  end
+% 25. Suma de dos binarios
+% ?- suma_binaria([1, 0, 1, 1], [1, 1], R).   % R = [1, 1, 1, 0]
+suma_binaria(A, B, R) :-
+    invertir(A, RA), invertir(B, RB),
+    sumar_rev(RA, RB, 0, [], R).
 
-  # si una lista se terminó antes, se completa con ceros
-  def sumar_rev([], b, carry, acc) do
-    sumar_rev([0], b, carry, acc)
-  end
+% sumar_rev(A, B, Carry, Acc, R): A y B van del bit menos significativo al más significativo
+sumar_rev([], [], C, Acc, R) :- ( C =:= 0 -> R = Acc ; R = [C|Acc] ).
+sumar_rev([], [B|TB], C, Acc, R) :- sumar_rev([0], [B|TB], C, Acc, R).
+sumar_rev([A|TA], [], C, Acc, R) :- sumar_rev([A|TA], [0], C, Acc, R).
+sumar_rev([A|TA], [B|TB], C, Acc, R) :-
+    S is A + B + C,
+    Bit is S mod 2,
+    C1 is S // 2,
+    sumar_rev(TA, TB, C1, [Bit|Acc], R).
 
-  def sumar_rev(a, [], carry, acc) do
-    sumar_rev(a, [0], carry, acc)
-  end
-
-  def sumar_rev([x | tx], [y | ty], carry, acc) do
-    s = x + y + carry
-    sumar_rev(tx, ty, div(s, 2), [rem(s, 2) | acc])
-  end
-end
-
-IO.inspect(SumaBinaria.sumar([1, 1], [1]))              # => [1, 0, 0]       (3 + 1 = 4)
-IO.inspect(SumaBinaria.sumar([1, 0, 1, 1], [1, 1]))     # => [1, 1, 1, 0]    (11 + 3 = 14)
-IO.inspect(SumaBinaria.sumar([0], [0]))                 # => [0]
-IO.inspect(SumaBinaria.sumar([1, 1, 1], [1, 1, 1]))     # => [1, 1, 1, 0]    (7 + 7 = 14)

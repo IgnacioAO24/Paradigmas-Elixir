@@ -1,18 +1,6 @@
-# 34. Dadas dos listas de números defina una función devuelva una tercera, cuyos elementos sean resultado del siguiente
-# cálculo:
-# Parámetros: L1, L2 listas de números.
-# Resultado: L3 lista de números
-# L3(1) = L1(1)*L2(1) + L1(1)*L2(2) + ... + L1(1)*L2(N)
-# L3(2) = L1(2)*L2(1) + L1(2)*L2(2) + ... + L1(2)*L2(N)
-# . . . .
-# L3(M) = L1(M)*L2(1) + L1(M)*L2(2) + ... + L1(M)*L2(N)
-# 34. L3(i) = L1(i) * (L2(1) + L2(2) + ... + L2(N))
-defmodule Listas do
-  def calcular(l1, l2) do
-    s = Enum.sum(l2)
-    Enum.map(l1, fn x -> x * s end)
-  end
-end
+% 34. L3(i) = L1(i) * (L2(1) + ... + L2(N))
+% ?- listas_producto([1, 2, 3], [4, 5], R).   % R = [9, 18, 27]
+listas_producto(L1, L2, L3) :- sumatoria(L2, S), multiplicar_por(L1, S, L3).
 
-IO.inspect(Listas.calcular([1, 2, 3], [4, 5]))   # => [9, 18, 27]
-IO.inspect(Listas.calcular([2, 0], [1, 1, 1]))   # => [6, 0]
+multiplicar_por([], _, []).
+multiplicar_por([X|T], S, [Y|R]) :- Y is X * S, multiplicar_por(T, S, R).

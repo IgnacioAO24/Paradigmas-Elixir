@@ -1,12 +1,8 @@
-# 56. Escriba una función que, dadas dos listas determine cuantos elementos iguales tienen. Ambas listas pueden contener
-# sublistas.
+% 56. Cantidad de elementos iguales entre dos listas (ambas con sublistas)
+% ?- iguales([1, [2, 3], 4], [[3, 4], 5, [1]], N).   % N = 3
+iguales(A, B, N) :- aplanar(A, FA), aplanar(B, FB), contar_en(FA, FB, N).
 
-# 56. Cantidad de elementos iguales entre dos listas (ambas con sublistas)
-defmodule Iguales do
-  def cantidad(a, b) do
-    plana_b = Util.aplanar(b)
-    Enum.count(Util.aplanar(a), fn x -> Enum.member?(plana_b, x) end)
-  end
-end
-
-IO.inspect(Iguales.cantidad([1, [2, 3], 4], [[3, 4], 5, [1]]))   # => 3
+contar_en([], _, 0).
+contar_en([H|T], B, N) :-
+    contar_en(T, B, N1),
+    ( existe(B, H) -> N is N1 + 1 ; N = N1 ).

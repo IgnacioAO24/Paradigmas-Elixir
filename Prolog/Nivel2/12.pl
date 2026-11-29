@@ -1,16 +1,6 @@
-# 12. Agregue un elemento a una lista ordenada, en el lugar que le corresponda.
-defmodule Elemento do
-  def agregar([], elem) do
-    [elem]
-  end
 
-  def agregar([hd | tl], elem) when elem < hd do
-    [elem, hd | tl]
-  end
-
-  def agregar([hd | tl], elem) do
-    [hd | agregar(tl, elem)]
-  end
-end
-
-IO.inspect(Elemento.agregar([1, 3, 4, 5], 2))
+% 12. Agregar un elemento a una lista ordenada
+% ?- insertar_ordenado([1, 3, 5, 7], 4, R).   % R = [1, 3, 4, 5, 7]
+insertar_ordenado([], X, [X]).
+insertar_ordenado([H|T], X, [X, H|T]) :- X =< H.
+insertar_ordenado([H|T], X, [H|R]) :- X > H, insertar_ordenado(T, X, R).

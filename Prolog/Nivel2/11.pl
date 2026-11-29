@@ -1,13 +1,6 @@
-#11. Agregue un elemento a una lista en una posición dada.
-defmodule Elemento do
-  def agregar([head | tail], 0, elemento) do
-    [elemento, head | tail]
-  end
-  def agregar([], _n, _elemento) do
-    []
-  end
-  def agregar([head | tail], n, elemento) when n > 0 do
-    [head | agregar(tail, n- 1, elemento)]
-  end
-end
-IO.inspect Elemento.agregar([1, 2, 3, 4, 5], 4, 99)
+
+% 11. Agregar un elemento en una posición dada (desde 1)
+% ?- agregar_pos([1, 2, 3], 9, 2, R).   % R = [1, 9, 2, 3]
+agregar_pos(L, X, 1, [X|L]).
+agregar_pos([], X, P, [X]) :- P > 1.
+agregar_pos([H|T], X, P, [H|R]) :- P > 1, P1 is P - 1, agregar_pos(T, X, P1, R).

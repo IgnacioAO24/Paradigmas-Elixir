@@ -1,30 +1,26 @@
-# 49. Dada una lista de números y un número, escriba una función que divida a la lista en rangos de acuerdo al número
-# ingresado.
-# Ej: para (8 5 7 13 2 21 16) y 4 se forman cuatro rangos y se crea la lista ( (2 5) (7 8) (13 16) (21) ).
-IO.inspect(Frecuencias.frecuencias([1, 2, 2, 3, 3, 3, 4]))   # => [{3, 3}, {2, 2}, {1, 1}, {4, 1}]
-# 49. Dividir en N rangos de valores del mismo ancho
-defmodule Rangos do
-  def rangos(lista, n) do
-    mn = Util.minimo(lista)
-    mx = Util.maximo(lista)
-    ancho = (mx - mn) / n
-    armar(Enum.sort(lista), mn, ancho, n, 0)
-  end
+% 49. Dividir en N rangos de valores del mismo ancho
+% ?- rangos([8, 5, 7, 13, 2, 21, 16], 4, R).   % R = [[2, 5], [7, 8], [13, 16], [21]]
+rangos(L, N, R) :-
+    minimo(L, Mn), maximo(L, Mx),
+    Ancho is (Mx - Mn) / N,
+    quicksort(L, Ord),
+    armar_rangos(Ord, Mn, Ancho, N, 0, R).
 
-  def armar(_lista, _mn, _ancho, n, n), do: []
+armar_rangos(_, _, _, N, N, []).
+armar_rangos(L, Mn, Ancho, N, I, [G|R]) :-
+    I < N,
+    grupo_indice(L, Mn, Ancho, N, I, G),
+    I1 is I + 1,
+    armar_rangos(L, Mn, Ancho, N, I1, R).
 
-  def armar(lista, mn, ancho, n, i) do
-    grupo = Enum.filter(lista, fn x -> indice(x, mn, ancho, n) == i end)
-    [grupo | armar(lista, mn, ancho, n, i + 1)]
-  end
+grupo_indice([], _, _, _, _, []).
+grupo_indice([X|T], Mn, Ancho, N, I, G) :-
+    indice_rango(X, Mn, Ancho, N, Ix),
+    ( Ix =:= I -> G = [X|G1] ; G = G1 ),
+    grupo_indice(T, Mn, Ancho, N, I, G1).
 
-  # a qué rango pertenece x (el máximo cae en el último)
-  def indice(x, mn, ancho, n) do
-    cond do
-      ancho == 0 -> 0
-      true -> min(trunc((x - mn) / ancho), n - 1)
-    end
-  end
-end
-
-IO.inspect(Rangos.rangos([8, 5, 7, 13, 2, 21, 16], 4))   # => [[2, 5], [7, 8], [13, 16], [21]]
+indice_rango(X, Mn, Ancho, N, Ix) :-
+    ( Ancho =:= 0
+    -> Ix = 0
+    ;  Q is truncate((X - Mn) / Ancho), Ix is min(Q, N - 1)
+    ).

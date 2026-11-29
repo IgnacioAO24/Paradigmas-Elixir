@@ -1,16 +1,14 @@
-# 51. Escriba una función que dada una lista de números L, devuelva la lista de todos los pares de números de L tales que
-# el primer número sea divisor (distinto) del segundo.
-# Ej: si la lista es (3 6 2 10 5), el resultado será ((3 6) (2 6) (2 10) (5 10)).
-# 51. Pares {a, b} donde a es divisor (distinto) de b
-defmodule Divisores do
-  def pares(lista) do
-    Enum.concat(
-      Enum.map(lista, fn b ->
-        divisores = Enum.filter(lista, fn a -> a != b and rem(b, a) == 0 end)
-        Enum.map(divisores, fn a -> {a, b} end)
-      end)
-    )
-  end
-end
+% 51. Pares A-B donde A es divisor (distinto) de B
+% ?- pares_divisores([3, 6, 2, 10, 5], R).   % R = [3-6, 2-6, 2-10, 5-10]
+pares_divisores(L, R) :- por_cada_b(L, L, R).
 
-IO.inspect(Divisores.pares([3, 6, 2, 10, 5]))   # => [{3, 6}, {2, 6}, {2, 10}, {5, 10}]
+por_cada_b([], _, []).
+por_cada_b([B|T], L, R) :-
+    divisores_de(B, L, Ds),
+    por_cada_b(T, L, R1),
+    concatenar(Ds, R1, R).
+
+divisores_de(_, [], []).
+divisores_de(B, [A|T], R) :-
+    ( A =\= B, B mod A =:= 0 -> R = [A-B|R1] ; R = R1 ),
+    divisores_de(B, T, R1).

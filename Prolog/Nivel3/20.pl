@@ -1,45 +1,18 @@
-# 20. Escriba una función que calcule los n primeros números primos y los devuelva en una lista.
-defmodule Primos do
-  def divisibles(n) do
-    divisible(n, 1, 0)
-  end
 
-  def divisible(n, n, acc) do
-    acc
-  end
+% 20. Los N primeros números primos, en una lista
+% ?- n_primos(5, L).   % L = [2, 3, 5, 7, 11]
+primo(N) :- N > 1, sin_divisor(N, 2).
 
-  def divisible(n, d, acc) do
-    if rem(n, d) == 0 do
-      divisible(n, d + 1, acc + d)
-    else
-      divisible(n, d + 1, acc)
-    end
-  end
+sin_divisor(N, D) :- D * D > N.
+sin_divisor(N, D) :- D * D =< N, N mod D =\= 0, D1 is D + 1, sin_divisor(N, D1).
 
-  def primo(n) do
-    divisibles(n) == 1
-  end
+n_primos(N, L) :- primos_desde(2, N, L).
 
-  def n_primos(n) do
-    primos(1, n, [])
-  end
-
-  def primos(_candidato, 0, acc) do
-    acc
-  end
-
-  def primos(candidato, faltan, acc) do
-    if primo(candidato) do
-      primos(candidato + 1, faltan - 1, [candidato | acc])
-    else
-      primos(candidato + 1, faltan, acc)
-    end
-  end
-end
-
-# => true
-IO.inspect(Primos.primo(7))
-# => false
-IO.inspect(Primos.primo(9))
-# => [7, 5, 3, 2] (por ahora, al revés)
-IO.inspect(Primos.n_primos(4))
+primos_desde(_, 0, []).
+primos_desde(C, F, L) :-
+    F > 0,
+    C1 is C + 1,
+    ( primo(C)
+    -> F1 is F - 1, L = [C|R], primos_desde(C1, F1, R)
+    ;  primos_desde(C1, F, L)
+    ).

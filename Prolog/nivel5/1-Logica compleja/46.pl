@@ -1,12 +1,11 @@
-# 46. Escriba una función que tome una lista de números y un número N, y devuelva la lista resultado de eliminar los N
-# números mayores de la lista de entrada.
-# Ej: si la lista es (1 6 34 2 3 55 4 1 12) y N = 4, el resultado es (1 2 3 4 1).
-# 46. Eliminar los N mayores (se conserva el orden)
-defmodule EliminarMayores do
-  def eliminar(lista, n) do
-    mayores = Enum.take(Enum.sort(lista, fn a, b -> a >= b end), n)
-    Enum.reduce(mayores, lista, fn x, acc -> Util.quitar_uno(acc, x) end)
-  end
-end
+% 46. Eliminar los N mayores (se conserva el orden)
+% ?- eliminar_mayores([1, 6, 34, 2, 3, 55, 4, 1, 12], 4, R).   % R = [1, 2, 3, 4, 1]
+eliminar_mayores(L, N, R) :-
+    pares_negativos(L, Ps),
+    keysort(Ps, S),
+    valores(S, Vs),
+    tomar(N, Vs, Q),
+    quitar_varios(L, Q, R).
 
-IO.inspect(EliminarMayores.eliminar([1, 6, 34, 2, 3, 55, 4, 1, 12], 4))   # => [1, 2, 3, 4, 1]
+pares_negativos([], []).
+pares_negativos([H|T], [K-H|R]) :- K is -H, pares_negativos(T, R).
